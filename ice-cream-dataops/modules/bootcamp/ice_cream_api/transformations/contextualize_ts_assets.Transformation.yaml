@@ -1,5 +1,6 @@
 externalId: contextualize_ts_assets
 name: Contextualize TimeSeries and Assets
+
 destination:
   dataModel:
     space: cdf_cdm
@@ -7,6 +8,7 @@ destination:
     version: v1
     destinationType: CogniteTimeSeries
   type: instances
+  
 ignoreNullFields: true
 isPublic: true
 conflictMode: upsert

@@ -1,56 +1,55 @@
 workflowExternalId: wf_icapi_data_pipeline
 version: '1'
+ 
 workflowDefinition:
   tasks:
-      #TASK 1
-  - externalId: create_asset_hierarchy_task
-    type: transformation
-    parameters:
-      transformation:
-        externalId: create_asset_hierarchy
-        concurrencyPolicy: fail
-      name: Task 1
-      description: Asset creation
+ 
+    # Task 1: Create Asset Hierarchy
+    - externalId: create_asset_hierarchy_task
+      type: transformation
+      parameters:
+        transformation:
+          externalId: create_asset_hierarchy
       retries: 3
       timeout: 3600
       onFailure: abortWorkflow
-   
-
-    #TASK 2
-  - externalId: contextualize_ts_assets_task
-    type: transformation
-    parameters:
-      transformation:
-        externalId: contextualize_ts_assets
-        concurrencyPolicy: fail
-    name: Task 2
-    description: Asset Contextualization
-    retries: 3
-    timeout: 3600
-    onFailure: abortWorkflow
-    dependsOn:
-      - externalId: create_asset_hierarchy_task
-  #TASK 3
-  - externalId: icapi_datapoints_extractor_task
-    type: function
-    parameters:
-      function:
-        externalId: icapi_datapoints_extractor
-        data: { "hours": 1 }
-    retries: 3
-    timeout: 3600
-    onFailure: abortWorkflow
-    dependsOn:
-      - externalId: contextualize_ts_assets_task
-        #TASK 4
-  - externalId: oee_timeseries_task
-    type: function
-    parameters:
-      function:
-        externalId: oee_timeseries
-        data: { "hours": 1 }
-    retries: 3
-    timeout: 3600
-    onFailure: abortWorkflow
-    dependsOn:
-      - externalId: icapi_datapoints_extractor_task
+ 
+    # Task 2: Contextualize Time Series with Assets
+    - externalId: contextualize_ts_assets_task
+      type: transformation
+      parameters:
+        transformation:
+          externalId: contextualize_ts_assets
+      retries: 3
+      timeout: 3600
+      onFailure: abortWorkflow
+      dependsOn:
+        - externalId: create_asset_hierarchy_task
+ 
+    # Task 3: Extract Datapoints
+    - externalId: icapi_datapoints_extractor_task
+      type: function
+      parameters:
+        function:
+          externalId: icapi_datapoints_extractor
+          data:
+            hours: 1
+      retries: 3
+      timeout: 3600
+      onFailure: abortWorkflow
+      dependsOn:
+        - externalId: contextualize_ts_assets_task
+ 
+    # Task 4: Calculate OEE Time Series
+    - externalId: oee_timeseries_task
+      type: function
+      parameters:
+        function:
+          externalId: oee_timeseries
+          data:
+            hours: 1
+      retries: 3
+      timeout: 3600
+      onFailure: abortWorkflow
+      dependsOn:
+        - externalId: icapi_datapoints_extractor_task
